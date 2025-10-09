@@ -256,7 +256,11 @@
 
 /* LIFF 客戶端放大：在 LINE WebView 中讓頁面整體放大，改善可讀性 */
 .in-liff {
-  zoom: 1.15; /* 大多數 WebView 支援，會放大整體內容 */
+  /* 使用 transform scale 並補償寬度，取代 zoom（在部分 WebView 更可靠） */
+  --liff-scale: 1.18;
+  transform-origin: 0 0;
+  transform: scale(var(--liff-scale));
+  width: calc(100% / var(--liff-scale));
 }
 /* --- 背景遮罩 --- */
 .modal-overlay {
@@ -740,11 +744,18 @@ async function initLiff() {
     await liff.init({ liffId });
     // 如果在 LINE 的 LIFF WebView 中，加入 class 以套用放大樣式
     try {
-      if (liff.isInClient && liff.isInClient()) {
-        document.documentElement.classList.add('in-liff');
+      let inClient = false;
+      if (typeof liff.isInClient === 'function') {
+        inClient = liff.isInClient();
+      } else {
+        // fallback: 判斷 userAgent 是否為 LINE WebView
+        const ua = navigator.userAgent || '';
+        inClient = /Line/i.test(ua) || /Line	s/i.test(ua);
       }
+      console.debug('LIFF inClient:', inClient);
+      if (inClient) document.documentElement.classList.add('in-liff');
     } catch (e) {
-      // ignore
+      console.debug('LIFF in-client detection failed', e);
     }
     if (liff.isLoggedIn()) {
       try {
