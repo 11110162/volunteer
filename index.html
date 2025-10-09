@@ -10,11 +10,11 @@
     }
 
     form {
-      width: 70%;
-      margin: 20px auto;
-      padding: 20px;
-      border: 1px solid #ccc;
-      border-radius: 30px;
+      width: 100%;
+      margin: 0; /* 滿版：取消置中外距 */
+      padding: 18px 16px; /* 內距保留，左右貼齊 */
+      border: 0; /* 移除外框讓表單與背景連成一體 */
+      border-radius: 0;
     }
 
     label {
@@ -80,7 +80,7 @@
       position: relative;
       width: 100%;
       overflow: hidden;
-      padding: 40px 0;
+      padding: 8px 0; /* 減少上下間距讓內容更貼近邊緣 */
       background-color: #dfe6e9;
       display: none;
     }
@@ -107,7 +107,8 @@
     }
 
     .card-inner {
-      width: 340px;
+      width: 92%;
+      max-width: 920px;
       background: #fff;
       border-radius: 20px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.15);
