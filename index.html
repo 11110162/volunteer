@@ -55,15 +55,23 @@
       display: none;
       font-size: 25px;
     }
+    /*表頭 */
+    th {  
+      background-color: #f2f2f2;
+    }
+    /*奇偶列背景色 */
+
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    tbody tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
 
     th, td {
       border: 1px solid #888;
       padding: 10px;
       text-align: center;
-    }
-
-    th {
-      background-color: #f2f2f2;
     }
 
 
@@ -294,41 +302,32 @@
   color: #d63031;
 }
 
-/* --- 表格 --- */
-.modal-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
 
 /* 強制覆寫全域 table 規則，確保 modal 內 table 可見且文字可讀 */
 .modal-table {
-  display: table !important;
-  color: #222 !important;
-  background: transparent !important;
+  width: 100%;
+  /* margin: 20px auto; */
+  border-collapse: separate; /*  圓角設定 */
+  border-spacing: 0;
+  /*display: none; /*按鈕控制顯示 */
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid #aaa;
 }
 
 .modal-table td, .modal-table th {
-  color: #222 !important;
+  border: none;
+  color: black !important;
   background-clip: padding-box !important;
 }
 
 .modal-table th {
-  background-color: #0984e3;
-  color: white;
-  padding: 10px;
-  border-radius: 6px 6px 0 0;
-}
-
-.modal-table td,
-.modal-table th {
-  border: 1px solid #dfe6e9;
-  text-align: center;
-  padding: 8px;
+  background-color: #f9f9f9;
 }
 
 .modal-table tr:nth-child(even) {
-  background-color: #f8f9fa;
+  background-color: #ffffff;
 }
 
 /* --- 取消按鈕 --- */
@@ -377,6 +376,44 @@
 }
 
 
+/* 手機 (窄螢幕) 調整：只改尺寸/字級，不修改表格樣式 */
+@media (max-width: 600px) {
+  form {
+    width: 94%;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  input[type="text"], input[type="date"], input[type="time"], select {
+    width: 100%;
+    font-size: 16px;
+    padding: 8px;
+    margin: 10px auto;
+  }
+
+  button {
+    font-size: 16px;
+    padding: 8px 14px;
+  }
+
+  h1 { font-size: 20px; }
+  h2 { font-size: 18px; }
+
+  .slider-container { padding: 20px 0; }
+  .card { height: 420px; }
+  .card-inner { width: 260px; }
+  .card-avatar { width: 80px; height: 80px; margin-top: 60px; }
+  .card-title { font-size: 18px; }
+  .card-text { font-size: 13px; }
+  .tag { font-size: 12px; padding: 3px 8px; }
+
+  .dot { height: 10px; width: 10px; }
+
+  /* modal 調整 */
+  .modal-content { width: 92%; padding: 16px; }
+  #customModalContent { min-width: 220px; }
+}
+
   </style>
   <!-- LIFF SDK -->
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -419,17 +456,20 @@
         <option value="泌尿外科">泌尿外科</option>
         <option value="大腸直腸外科">大腸直腸外科</option>
       </optgroup>
+      <optgroup label="診所">
       <option value="復健科">復健科</option>
       <option value="眼科">眼科</option>
       <option value="耳鼻喉科">耳鼻喉科</option>
       <option value="皮膚科">皮膚科</option>
       <option value="精神科">精神科</option>
+      </optgroup>
     </select>
 
     <label>志工性別：</label>
     <select id="gender" style="font-size: 18px; width: 94%;margin: 15px auto; border-radius: 5px;">
       
       <option value="" disabled selected>請選擇性別</option>
+      <option value="皆可">皆可</option>
       <option value="男性">男性</option>
       <option value="女性">女性</option>
     </select>
@@ -447,7 +487,54 @@
     <div class="pagination" id="pagination"></div>
   </div>
 
+  <!-- custom alert/confirm modal -->
+  <div id="customModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);justify-content:center;align-items:center;z-index:2000;">
+    <div id="customModalContent" style="background:white;padding:18px;border-radius:12px;min-width:260px;max-width:90%;box-shadow:0 6px 24px rgba(0,0,0,0.2);text-align:center;">
+      <div id="customModalMessage" style="margin-bottom:12px;color:#333;"></div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button id="customModalCancel" style="display:none;background:#ccc;padding:8px 12px;border-radius:6px;border:none;">取消</button>
+        <button id="customModalOk" style="background:#0984e3;color:white;padding:8px 12px;border-radius:6px;border:none;">確定</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // custom alert/confirm helpers
+    function showAlert(message, cb) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('customModalMessage').innerText = message;
+      document.getElementById('customModalCancel').style.display = 'none';
+      const ok = document.getElementById('customModalOk');
+      modal.style.display = 'flex';
+      ok.focus();
+      const okHandler = () => {
+        modal.style.display = 'none';
+        ok.removeEventListener('click', okHandler);
+        if (cb) cb();
+      };
+      ok.addEventListener('click', okHandler);
+    }
+
+    function showConfirm(message, onConfirm, onCancel) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('customModalMessage').innerText = message;
+      const ok = document.getElementById('customModalOk');
+      const cancel = document.getElementById('customModalCancel');
+      cancel.style.display = 'inline-block';
+      modal.style.display = 'flex';
+
+      const cleanup = () => {
+        modal.style.display = 'none';
+        ok.removeEventListener('click', okHandler);
+        cancel.removeEventListener('click', cancelHandler);
+      };
+
+      const okHandler = () => { cleanup(); if (onConfirm) onConfirm(); };
+      const cancelHandler = () => { cleanup(); if (onCancel) onCancel(); };
+      ok.addEventListener('click', okHandler);
+      cancel.addEventListener('click', cancelHandler);
+    }
+
     const volunteers = [
       { name: "王曉明", tags: ["陽光型", "健談", "樂觀"], desc: "熱心助人，喜歡運動", gender: "男性", cover: "https://picsum.photos/300/120?1", avatar: "https://picsum.photos/100/100?11" },
       { name:"李志明",tags: ["溫柔", "健談", "有責任感"], desc: "熱心助人，喜歡運動", gender: "男性", cover: "https://picsum.photos/300/120?4", avatar: "https://picsum.photos/100/100?14" },
@@ -456,6 +543,16 @@
        { name: "柳如煙", tags: ["熱情", "健談", "有責任感"], desc: "樂於傾聽，善於陪伴", gender: "女性", cover: "https://picsum.photos/300/120?6", avatar: "https://picsum.photos/100/100?16" },
       { name: "陳大華", tags: ["冷靜", "可靠", "有責任感"], desc: "醫院志工，經驗豐富", gender: "男性", cover: "https://picsum.photos/300/120?3", avatar: "https://picsum.photos/100/100?13" }
     ];
+
+// 小工具：Fisher-Yates 隨機洗牌
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 let currentIndex = 0;
 let bookedList = [];
@@ -477,17 +574,19 @@ function toggleCard() {
   const slider = document.querySelector(".slider-container");
 
   if (!date || !time || !department || !gender) {
-    alert("請完整輸入欄位（日期、時間、科別、性別）！");
+    showAlert("請完整輸入欄位（日期、時間、科別、性別）！");
     return;
   }
 
   container.innerHTML = "";
   pagination.innerHTML = "";
 
-  const filtered = volunteers.filter(v => !gender || v.gender === gender);
+  // 支援 "皆可"（顯示所有志工）並隨機排序結果
+  const filtered = volunteers.filter(v => !gender || gender === '皆可' || v.gender === gender);
+  const shuffled = shuffleArray(filtered);
   slider.style.display = filtered.length ? "block" : "none";
 
-  filtered.forEach(v => {
+  shuffled.forEach(v => {
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
@@ -520,7 +619,7 @@ function toggleCard() {
       const dtTime = document.getElementById('time').value;
       const departmentVal = document.getElementById('department').value;
       if (!dtDate || !dtTime) {
-        alert('請選擇日期與時間');
+        showAlert('請選擇日期與時間');
         return;
       }
       const datetime = dtDate + ' ' + dtTime;
@@ -534,7 +633,7 @@ function toggleCard() {
       }
 
       if (bookedList.some(b => b.volunteer === name && b.datetime === datetime)) {
-        alert(`⚠️ ${name} 已於 ${datetime} 預約過！`);
+        showAlert(`⚠️ ${name} 已於 ${datetime} 預約過！`);
         return;
       }
 
@@ -545,7 +644,7 @@ function toggleCard() {
       } catch (e) {
         console.error('localStorage 存取失敗', e);
       }
-      alert(`✅ 已成功預約 ${name} 的志工服務！`);
+      showAlert(`✅ 已成功預約 ${name} 的志工服務！`);
     };
   });
 
@@ -563,13 +662,13 @@ function showBookings() {
   }
 
   if (bookedList.length === 0) {
-    alert('目前尚無預約紀錄！');
+    showAlert('目前尚無預約紀錄！');
     return;
   }
 
   const modal = document.createElement('div');
   let tableHTML = `
-    <table class="modal-table" style="display:table;border-collapse:collapse;width:100%;text-align:center;font-size:14px;">
+    <table class="modal-table" style="display:table;border-collapse:0;width:100%;text-align:center;font-size:14px;">
       <tr style="background:#74b9ff;color:white;">
         <th>志工姓名</th>
         <th>預約人</th>
@@ -613,12 +712,12 @@ function showBookings() {
     btn.onclick = () => {
       const idx = Number(btn.dataset.index);
       if (isNaN(idx)) return;
-      if (confirm(`確定要取消預約 ${bookedList[idx].volunteer} 嗎？`)) {
+      showConfirm(`確定要取消預約 ${bookedList[idx].volunteer} 嗎？`, () => {
         bookedList.splice(idx, 1);
         try { localStorage.setItem('bookedList', JSON.stringify(bookedList)); } catch (e) { console.error(e); }
         modal.remove();
         showBookings();
-      }
+      });
     };
   });
 }
@@ -628,7 +727,7 @@ let liffProfile = null;
 async function initLiff() {
   try {
     // TODO: 把下面的 liffId 換成你的 LIFF Channel ID
-    const liffId = '2008228534-vAzlOYLb';
+    const liffId = '2008228534-V08oRPlW';
     await liff.init({ liffId });
     if (liff.isLoggedIn()) {
       try {
@@ -703,3 +802,4 @@ window.addEventListener('load', () => {
   </script>
 </body>
 </html>
+
