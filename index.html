@@ -3,87 +3,72 @@
 <head>
   <title>志工資訊卡</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <style>
+<style>
     body {
       margin: 0;
-      ont-family: "Noto Sans TC", sans-serif;
+      font-family: "Noto Sans TC", sans-serif;
       background-color: #eef2f3;
+      color: #222;
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin: 10px 0;
     }
 
     form {
       width: 100%;
-      margin: 0; /* 滿版：取消置中外距 */
-      padding: 18px 16px; /* 內距保留，左右貼齊 */
-      border: 0; /* 移除外框讓表單與背景連成一體 */
-      border-radius: 0;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #ccc;
     }
 
     label {
       display: block;
-      margin-top: 5px;
+      margin-top: 10px;
+      font-weight: 600;
     }
 
     input[type="text"], input[type="date"], input[type="time"], select {
-      width: 92%;
-      padding: 8px;
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
       margin-top: 5px;
-      border-radius: 5px;
-      border: 1px solid #888;
-      font-size: 18px;
-     margin: 15px auto; 
+      box-sizing: border-box;
     }
 
     button {
-      margin-top: 15px;
-      padding: 10px 20px;
+      display: inline-block;
+      margin: 12px 6px 0 0;
+      padding: 10px 18px;
       border: none;
-      border-radius: 5px;
+      border-radius: 8px;
       background-color: #4a90e2;
       color: white;
+      font-size: 16px;
       cursor: pointer;
-      font-size: 20px;
+      transition: background 0.3s;
+      position: relative; /* 確保按鈕位於正常 stacking context */
+      z-index: 3;
     }
 
-    button:hover {
-      background-color: #357abd;
-    }
- 
+    button:hover { background-color: #357abd; }
 
-    table {
-      width: 80%;
-      border-collapse: collapse;
-      margin: 20px auto;
-      display: none;
-      font-size: 25px;
-    }
-    /*表頭 */
-    th {  
-      background-color: #f2f2f2;
-    }
-    /*奇偶列背景色 */
-
-    tbody tr:nth-child(even) {
-      background-color: #f9f9f9;
-    }
-    tbody tr:nth-child(odd) {
-      background-color: #ffffff;
-    }
-
-    th, td {
-      border: 1px solid #888;
-      padding: 10px;
-      text-align: center;
-    }
-
-
-    /* === 輪播容器 === */
+    /* === 卡片區 === */
     .slider-container {
       position: relative;
       width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
       overflow: hidden;
-      padding: 8px 0; /* 減少上下間距讓內容更貼近邊緣 */
-      background-color: #dfe6e9;
       display: none;
+      background: transparent;
+      padding: 16px 0;
     }
 
     .card-container {
@@ -92,115 +77,73 @@
       width: 100%;
     }
 
-
-    /* === 卡片 === */
     .card {
       flex: 0 0 100%;
-      max-width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #d9e1e1;
-      border-radius: 30px;
-      position: relative;
-      height: 550px; /* 固定高度避免空白 */
-      overflow: hidden;
+      height: auto;
+      padding: 10px;
+      box-sizing: border-box;
     }
 
     .card-inner {
-      width: 92%;
-      max-width: 920px;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    text-align: center;
+    overflow: hidden;
+    position: relative; /* <- 讓絕對定位背景參考此父元素 */
+  }
+
+  .card-cover {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    filter: brightness(70%);
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-top-left-radius: 20px;   /* 與 card-inner 圓角對齊 */
+    border-top-right-radius: 20px;  /* 與 card-inner 圓角對齊 */
+    z-index: 0;
+    }  
+    
+   .card-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #fff;
+    margin-top: 80px;
+    z-index: 1;
+    position: relative;
+    background: #fff;
     }
 
-    .card-cover {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      filter: brightness(70%);
-      opacity: 0.8;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 0;
-    }
 
-    .card-avatar {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid #fff;
-      margin-top: 80px;
-      z-index: 1;
-      position: relative;
-    }
+    .card-content { padding: 12px; }
 
-    .card-content {
-      padding: 10px 16px;
-      text-align: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .card-title {
-      font-size: 20px;
-      font-weight: 700;
-      margin: auto;
-      margin-bottom: 8px;
-    }
-
-    .card-text {
-      font-size: 14px;
-      color: #181313;
-      margin-bottom: 16px;
-    }
-
-    .card button {
-      margin-top: 10px;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 8px;
-      background: #908d85;
-      color: #e4f0ee;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    .card button:hover {
-      background: #e4f0ee;
-      color: #908d85;
-    }
+    .card-title { font-size: 20px; font-weight: 700; margin: 10px 0 6px; }
 
     .tag-list {
-      margin: 8px 0;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .tag {
-      background-color: #e5f3ef;
-      color: #445c6b;
+      background: #e5f3ef;
       padding: 4px 10px;
       border-radius: 12px;
       font-size: 14px;
-      transition: background 0.3s, transform 0.2s;
     }
 
-    .tag:hover {
-      background-color: #b3e0ff;
-      transform: scale(1.05);
-    }
-
-    .ratings {
+     .ratings {
       position: relative;
       display: inline-block;
       color: #ddd;
@@ -217,7 +160,7 @@
       color: #e63946;
     }
 
-    /* === 箭頭按鈕 === */
+    /* === 分頁與箭頭 === */
     .arrow {
       position: absolute;
       top: 50%;
@@ -225,16 +168,13 @@
       font-size: 2rem;
       background: rgba(255,255,255,0.8);
       border: none;
-      cursor: pointer;
       border-radius: 50%;
-      padding: 8px 14px;
-      z-index: 5;
+      cursor: pointer;
+      padding: 6px 12px;
     }
-
     .arrow.left { left: 10px; }
     .arrow.right { right: 10px; }
 
-    /* === 分頁點 === */
     .pagination {
       text-align: center;
       margin-top: 10px;
@@ -243,190 +183,112 @@
     .dot {
       height: 12px;
       width: 12px;
+      margin: 0 4px;
       background-color: #bbb;
       border-radius: 50%;
       display: inline-block;
-      margin: 0 5px;
       cursor: pointer;
     }
 
-    .dot.active {
-      background-color: #717171;
+    .dot.active { background-color: #333; }
+  
+
+    /* === Modal === */
+    .modal-table {
+    width: 100%;
+    /* margin: 20px auto; */
+    border-collapse: separate; /*  圓角設定 */
+    border-spacing: 0;
+    /*display: none; /*按鈕控制顯示 */
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid #aaa;
     }
 
-/* LIFF 客戶端放大：在 LINE WebView 中讓頁面整體放大，改善可讀性 */
-.in-liff {
-  /* 使用 transform scale 並補償寬度，取代 zoom（在部分 WebView 更可靠） */
-  --liff-scale: 1.18;
-  transform-origin: 0 0;
-  transform: scale(var(--liff-scale));
-  width: calc(100% / var(--liff-scale));
-}
-/* --- 背景遮罩 --- */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 999;
-  animation: fadeIn 0.3s ease-in-out;
-}
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      /* 將遮罩改為半透明深色，讓整個頁面變暗，但彈窗本體維持白色 */
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      animation: fadeIn 0.3s ease-in-out;
+    }
 
-/* --- 主體容器 --- */
-.modal-content {
-  background: #ffffff;
-  width: 90%;
-  max-width: 980px; /* 放大 modal 最大寬度，讓表格可以更寬 */
-  border-radius: 16px;
-  padding: 24px 28px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
-  animation: slideUp 0.35s ease-out;
-  position: relative;
-}
+    /* 彈窗白色盒子，置中並有圓角/陰影 */
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      padding: 18px;
+      box-sizing: border-box;
+    }
+   
+    .modal-inner {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.18);
+      color: #222;
+    }
 
-/* --- 標題 --- */
-.modal-content h3 {
-  text-align: center;
-  font-size: 20px;
-  font-weight: 700;
-  color: #0984e3;
-  margin-bottom: 20px;
-}
+    /* 讓表格包在圓角的容器內，並有輕微藍色邊框與白底 */
+    .modal-table-wrap {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      
+    }
+    
+    .modal-table td, .modal-table th {
+      border: none;
+      color: black !important;
+      background-clip: padding-box !important;
+      padding: 12px 14px; /* 增加內距讓文字與按鈕更好點擊 */
+      font-size: 16px; /* 放大表格字級 */
+    }
 
-/* --- 關閉按鈕 (右上角) --- */
-.modal-close {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  font-size: 20px;
-  color: #636e72;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
+    .modal-table th {
+      background-color: #f9f9f9;
+    }
 
-.modal-close:hover {
-  color: #d63031;
-}
+    .modal-table tr:nth-child(even) {
+      background-color: #ffffff;
+    }
 
+    .cancel-btn:hover { background: #ff7675; }
 
-/* 強制覆寫全域 table 規則，確保 modal 內 table 可見且文字可讀 */
-.modal-table {
-  width: 96%;
-  /* margin: 20px auto; */
-  border-collapse: separate; /*  圓角設定 */
-  border-spacing: 0;
-  /*display: none; /*按鈕控制顯示 */
-  box-sizing: border-box;
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid #aaa;
-}
+    #closeModalBtn {
+      background: #0984e3; /* 藍色按鈕 */
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      margin-top: 14px;
+      cursor: pointer;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
 
-.modal-table td, .modal-table th {
-  border: none;
-  color: black !important;
-  background-clip: padding-box !important;
-  padding: 12px 14px; /* 增加內距讓文字與按鈕更好點擊 */
-  font-size: 16px; /* 放大表格字級 */
-}
-
-.modal-table th {
-  background-color: #f9f9f9;
-}
-
-.modal-table tr:nth-child(even) {
-  background-color: #ffffff;
-}
-
-/* --- 取消按鈕 --- */
-.cancel-btn {
-  background: #d63031;
-  color: #fff;
-  border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.25s;
-}
-
-.cancel-btn:hover {
-  background: #ff7675;
-}
-
-/* --- 關閉底部按鈕 --- */
-#closeModal {
-  background: #0984e3;
-  color: white;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 8px;
-  margin-top: 18px;
-  cursor: pointer;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  transition: background 0.2s;
-}
-
-#closeModal:hover {
-  background: #74b9ff;
-}
-
-/* --- 動畫 --- */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { transform: translateY(40px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-
-/* 手機 (窄螢幕) 調整：只改尺寸/字級，不修改表格樣式 */
-@media (max-width: 600px) {
-  form {
-    width: 100%;
-    padding: 16px;
-    border-radius: 16px;
-  }
-
-  input[type="text"], input[type="date"], input[type="time"], select {
-    width: 100%;
-    font-size: 18px;
-    padding: 10px;
-    margin: 12px auto;
-  }
-
-  button {
-    font-size: 18px;
-    padding: 10px 16px;
-  }
-
-  h1 { font-size: 22px; }
-  h2 { font-size: 20px; }
-
-  .slider-container { padding: 24px 0; }
-  .card { height: 520px; }
-  .card-inner { width: 320px; }
-  .card-avatar { width: 100px; height: 100px; margin-top: 70px; }
-  .card-title { font-size: 20px; }
-  .card-text { font-size: 15px; }
-  .tag { font-size: 13px; padding: 4px 10px; }
-
-  .dot { height: 12px; width: 12px; }
-
-  /* modal 調整 */
-  .modal-content { width: 100%; padding: 18px; }
-  #customModalContent { min-width: 260px; }
-}
-
+    /* === 手機調整 === */
+    @media (max-width: 600px) {
+      form {
+        padding: 14px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .card-inner { max-width: 95%; }
+      .card-avatar { width: 80px; height: 80px; }
+      .card-title { font-size: 18px; }
+      button { width: 100%; font-size: 18px; margin: 10px 0; }
+      .modal-table th, .modal-table td { font-size: 13px; padding: 8px; }
+    }
   </style>
   <!-- LIFF SDK -->
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -487,8 +349,8 @@
       <option value="女性">女性</option>
     </select>
 
-    <button type="button" onclick="toggleCard()">配對</button>
-    <button type="button" onclick="showBookings()">預約查詢</button>
+  <button type="button" onclick="toggleCard()">配對</button>
+  <button id="showBookingsBtn" type="button" onclick="showBookings()">預約查詢</button>
   </form>
 
   <h2 style="text-align:center;">志工資訊</h2>
@@ -501,7 +363,7 @@
   </div>
 
   <!-- custom alert/confirm modal -->
-  <div id="customModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);justify-content:center;align-items:center;z-index:2000;">
+  <div id="customModal" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,0.95);justify-content:center;align-items:center;z-index:2000;">
     <div id="customModalContent" style="background:white;padding:18px;border-radius:12px;min-width:260px;max-width:90%;box-shadow:0 6px 24px rgba(0,0,0,0.2);text-align:center;">
       <div id="customModalMessage" style="margin-bottom:12px;color:#333;"></div>
       <div style="display:flex;gap:12px;justify-content:center;">
@@ -679,56 +541,99 @@ function showBookings() {
     return;
   }
 
-  const modal = document.createElement('div');
-  let tableHTML = `
-    <table class="modal-table" style="display:table;border-collapse:0;width:100%;text-align:center;font-size:14px;">
-      <tr style="background:#74b9ff;color:white;">
-        <th>志工姓名</th>
-        <th>預約人</th>
-        <th>日期時間</th>
-        <th>門診科別</th>
-        <th>操作</th>
-      </tr>
-  `;
+  // 建立 overlay 與白色彈窗盒子，表格放在圓角容器內
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
 
+  const box = document.createElement('div');
+  box.className = 'modal-box';
+
+  const inner = document.createElement('div');
+  inner.className = 'modal-inner';
+
+  // header + table
+  const title = document.createElement('h3');
+  title.style.textAlign = 'center';
+  title.style.marginTop = '4px';
+  title.innerText = '📋 預約紀錄';
+
+  const tableWrap = document.createElement('div');
+  tableWrap.className = 'modal-table-wrap';
+
+  const table = document.createElement('table');
+  table.className = 'modal-table';
+  table.style.width = '100%';
+  table.style.borderCollapse = 'separate';
+  table.style.textAlign = 'center';
+  table.style.fontSize = '14px';
+
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr style="background:#74b9ff;color:white;"><th>志工姓名</th><th>預約人</th><th>日期時間</th><th>門診科別</th><th>操作</th></tr>`;
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
   bookedList.forEach((b, i) => {
-    tableHTML += `
-      <tr>
-        <td>${b.volunteer}</td>
-        <td>${b.user}</td>
-        <td>${b.datetime || ''}</td>
-        <td>${b.department || ''}</td>
-        <td><button class="cancel-btn" data-index="${i}" style="background:#d63031;color:white;border:none;padding:4px 8px;border-radius:4px;">取消</button></td>
-      </tr>
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${b.volunteer}</td>
+      <td>${b.user}</td>
+      <td>${b.datetime || ''}</td>
+      <td>${b.department || ''}</td>
+      <td><button class="cancel-btn" data-index="${i}" style="background:#d63031;color:white;border:none;padding:6px 10px;border-radius:6px;">取消</button></td>
     `;
+    tbody.appendChild(tr);
   });
+  table.appendChild(tbody);
+  tableWrap.appendChild(table);
 
-  tableHTML += '</table>';
+  // 關閉按鈕
+  // footer: 關閉按鈕置中
+  const footer = document.createElement('div');
+  footer.style.marginTop = '14px';
+  footer.style.textAlign = 'center';
 
-  modal.style = `position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000;`;
-  modal.innerHTML = `
-    <div class="modal-content">
-      <h3>📋 預約紀錄</h3>
-      ${tableHTML}
-      <br>
-      <button id="closeModalBtn" style="background:#0984e3;color:white;padding:6px 12px;border:none;border-radius:5px;">關閉</button>
-  <pre id="debugBookedList" style="white-space:pre-wrap;display:none;margin-top:12px;max-height:200px;overflow:auto;background:#f4f6f8;padding:10px;border-radius:6px;border:1px solid #e1e6ea;">${JSON.stringify(bookedList,null,2)}</pre>
-    </div>
-  `;
+  const closeBtn = document.createElement('button');
+  closeBtn.id = 'closeModalBtn';
+  closeBtn.innerText = '關閉';
+  // 主要樣式交由 CSS #closeModalBtn 控制
+  footer.appendChild(closeBtn);
 
-  document.body.append(modal);
+  // debug pre (hidden)
+  const pre = document.createElement('pre');
+  pre.id = 'debugBookedList';
+  pre.style.display = 'none';
+  pre.style.whiteSpace = 'pre-wrap';
+  pre.style.marginTop = '12px';
+  pre.style.maxHeight = '200px';
+  pre.style.overflow = 'auto';
+  pre.style.background = '#f4f6f8';
+  pre.style.padding = '10px';
+  pre.style.borderRadius = '6px';
+  pre.style.border = '1px solid #e1e6ea';
+  pre.textContent = JSON.stringify(bookedList, null, 2);
 
-  document.getElementById('closeModalBtn').onclick = () => modal.remove();
+  inner.appendChild(title);
+  inner.appendChild(tableWrap);
+  // 把 footer（關閉按鈕容器）加回到內部，放在表格下方、debug pre 之前
+  inner.appendChild(footer);
+  inner.appendChild(pre);
+
+  box.appendChild(inner);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+
+  // close
+  closeBtn.addEventListener('click', () => overlay.remove());
 
   // 綁定取消功能
-  modal.querySelectorAll('.cancel-btn').forEach(btn => {
+  overlay.querySelectorAll('.cancel-btn').forEach(btn => {
     btn.onclick = () => {
       const idx = Number(btn.dataset.index);
       if (isNaN(idx)) return;
       showConfirm(`確定要取消預約 ${bookedList[idx].volunteer} 嗎？`, () => {
         bookedList.splice(idx, 1);
         try { localStorage.setItem('bookedList', JSON.stringify(bookedList)); } catch (e) { console.error(e); }
-        modal.remove();
+        overlay.remove();
         showBookings();
       });
     };
@@ -796,6 +701,24 @@ window.addEventListener('load', () => {
   initLiff();
 });
 
+// 保險機制：在 load 時再綁定一次預約查詢按鈕，並在 console log 點擊事件（方便除錯）
+window.addEventListener('load', () => {
+  try {
+    const sb = document.getElementById('showBookingsBtn');
+    if (sb) {
+      sb.addEventListener('click', (e) => {
+        console.debug('showBookingsBtn clicked (bound listener)');
+        // 呼叫主函式（保險）
+        if (typeof showBookings === 'function') showBookings();
+      });
+    } else {
+      console.debug('showBookingsBtn not found on load');
+    }
+  } catch (err) {
+    console.error('綁定 showBookingsBtn 事件失敗', err);
+  }
+});
+
 
 
     function setupSlider(count) {
@@ -830,5 +753,3 @@ window.addEventListener('load', () => {
   </script>
 </body>
 </html>
-
-
